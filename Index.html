@@ -1,21 +1,149 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>The Games</title>
-    <style>
-        body {
-            background: #111;
-            color: gold;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding-top: 150px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chami Games</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse, #40151c, #100c0d);
+    color: #d4af37;
+    font-family: Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.menu {
+    width: 90%;
+    max-width: 420px;
+}
+
+.logo {
+    font-size: 65px;
+}
+
+h1 {
+    font-size: clamp(36px, 8vw, 60px);
+    letter-spacing: 5px;
+    margin: 15px 0;
+}
+
+.subtitle {
+    color: #c9bda5;
+    letter-spacing: 3px;
+    font-size: 12px;
+    margin-bottom: 40px;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin: 12px 0;
+    background: #781b2c;
+    border: 1px solid #d4af37;
+    color: #d4af37;
+    font-size: 18px;
+    font-family: Georgia, serif;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #d4af37;
+    color: #781b2c;
+}
+
+.footer {
+    margin-top: 40px;
+    color: #9a8d79;
+    font-size: 11px;
+}
+
+#panel {
+    display: none;
+}
+
+#content {
+    color: #ddd;
+    line-height: 1.7;
+}
+</style>
 </head>
+
 <body>
-    <h1>THE GAMES</h1>
-    <p>Only one champion remains.</p>
-    <p>Coming Soon...</p>
+
+<div class="menu" id="menu">
+    <div class="logo">♛</div>
+    <h1>CHAMI GAMES</h1>
+
+    <p class="subtitle">
+        MANY CONTESTANTS. ONE CHAMPION.
+    </p>
+
+    <button onclick="openPanel('Play')">
+        PLAY
+    </button>
+
+    <button onclick="openPanel('Custom Game')">
+        CUSTOM GAME
+    </button>
+
+    <button onclick="openPanel('Leaderboard')">
+        LEADERBOARD
+    </button>
+
+    <button onclick="openPanel('How to Play')">
+        HOW TO PLAY
+    </button>
+
+    <button onclick="openPanel('Settings')">
+        SETTINGS
+    </button>
+
+    <p class="footer">
+        VERSION 0.1 | UNOFFICIAL FAN GAME
+    </p>
+</div>
+
+<div class="menu" id="panel">
+    <h1 id="heading"></h1>
+    <p id="content"></p>
+    <button onclick="goBack()">BACK</button>
+</div>
+
+<script>
+const pages = {
+    "Play": "The arena is currently under development.",
+    "Custom Game": "Custom competitions are coming soon.",
+    "Leaderboard": "No matches have been recorded yet.",
+    "How to Play": "Explore the arena, collect resources, complete challenges, and outlast fictional contestants to become the champion.",
+    "Settings": "Game settings are coming soon."
+};
+
+function openPanel(page) {
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    document.getElementById("heading").textContent = page;
+    document.getElementById("content").textContent = pages[page];
+}
+
+function goBack() {
+    document.getElementById("menu").style.display = "block";
+    document.getElementById("panel").style.display = "none";
+}
+</script>
+
 </body>
 </html>
