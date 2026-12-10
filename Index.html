@@ -3,147 +3,351 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chami Games</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
     margin: 0;
-    background: radial-gradient(ellipse, #40151c, #100c0d);
+    background: #140e10;
     color: #d4af37;
     font-family: Georgia, serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     text-align: center;
 }
-
-.menu {
-    width: 90%;
-    max-width: 420px;
+.screen {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 20px;
 }
-
-.logo {
-    font-size: 65px;
-}
-
-h1 {
-    font-size: clamp(36px, 8vw, 60px);
-    letter-spacing: 5px;
-    margin: 15px 0;
-}
-
-.subtitle {
-    color: #c9bda5;
-    letter-spacing: 3px;
-    font-size: 12px;
-    margin-bottom: 40px;
-}
-
-button {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    margin: 12px 0;
+button, select, input {
+    padding: 12px;
+    margin: 8px;
     background: #781b2c;
+    color: #f1d483;
     border: 1px solid #d4af37;
-    color: #d4af37;
-    font-size: 18px;
-    font-family: Georgia, serif;
-    letter-spacing: 2px;
-    cursor: pointer;
-    transition: 0.2s;
+    border-radius: 5px;
+    font-size: 16px;
 }
-
+button { cursor: pointer; }
 button:hover {
-    background: #d4af37;
-    color: #781b2c;
+    background: #a52a40;
 }
-
-.footer {
-    margin-top: 40px;
-    color: #9a8d79;
-    font-size: 11px;
+canvas {
+    width: 100%;
+    background: #567b42;
+    border: 2px solid gold;
 }
-
-#panel {
-    display: none;
-}
-
-#content {
-    color: #ddd;
-    line-height: 1.7;
-}
+.hidden { display: none; }
 </style>
 </head>
-
 <body>
 
-<div class="menu" id="menu">
-    <div class="logo">♛</div>
-    <h1>CHAMI GAMES</h1>
-
-    <p class="subtitle">
-        MANY CONTESTANTS. ONE CHAMPION.
-    </p>
-
-    <button onclick="openPanel('Play')">
-        PLAY
-    </button>
-
-    <button onclick="openPanel('Custom Game')">
-        CUSTOM GAME
-    </button>
-
-    <button onclick="openPanel('Leaderboard')">
-        LEADERBOARD
-    </button>
-
-    <button onclick="openPanel('How to Play')">
-        HOW TO PLAY
-    </button>
-
-    <button onclick="openPanel('Settings')">
-        SETTINGS
-    </button>
-
-    <p class="footer">
-        VERSION 0.1 | UNOFFICIAL FAN GAME
-    </p>
+<div id="menu" class="screen">
+    <h1>♛ CHAMI GAMES</h1>
+    <p>MANY CONTESTANTS. ONE CHAMPION.</p>
+    <button onclick="show('setup')">PLAY</button>
+    <button onclick="show('instructions')">HOW TO PLAY</button>
+    <p>VERSION 0.2 | UNOFFICIAL FAN GAME</p>
 </div>
 
-<div class="menu" id="panel">
-    <h1 id="heading"></h1>
-    <p id="content"></p>
-    <button onclick="goBack()">BACK</button>
+<div id="setup" class="screen hidden">
+    <h1>CREATE CONTESTANT</h1>
+    <input id="name" placeholder="Fictional contestant name"
+           maxlength="20">
+    <p>Select your district</p>
+    <select id="district"></select>
+    <p>Number of contestants</p>
+    <select id="count">
+        <option>12</option>
+        <option selected>24</option>
+        <option>50</option>
+    </select>
+    <p>Difficulty</p>
+    <select id="difficulty">
+        <option>Easy</option>
+        <option selected>Normal</option>
+        <option>Hard</option>
+    </select>
+    <br>
+    <button onclick="startGame()">ENTER ARENA</button>
+    <button onclick="show('menu')">BACK</button>
+</div>
+
+<div id="instructions" class="screen hidden">
+    <h1>HOW TO PLAY</h1>
+    <p>Move using WASD or arrow keys.</p>
+    <p>Collect golden energy tokens.</p>
+    <p>Stay inside the shrinking circle.</p>
+    <p>Outlast every AI contestant to win.</p>
+    <button onclick="show('menu')">BACK</button>
+</div>
+
+<div id="game" class="screen hidden">
+    <h2>CHAMI GAMES</h2>
+    <p id="stats"></p>
+    <canvas id="arena" width="800" height="550"></canvas>
+    <p>WASD / Arrow keys to move</p>
+    <button onclick="quit()">EXIT MATCH</button>
+</div>
+
+<div id="results" class="screen hidden">
+    <h1 id="resultTitle"></h1>
+    <p id="placement"></p>
+    <button onclick="show('setup')">PLAY AGAIN</button>
+    <button onclick="show('menu')">MAIN MENU</button>
 </div>
 
 <script>
-const pages = {
-    "Play": "The arena is currently under development.",
-    "Custom Game": "Custom competitions are coming soon.",
-    "Leaderboard": "No matches have been recorded yet.",
-    "How to Play": "Explore the arena, collect resources, complete challenges, and outlast fictional contestants to become the champion.",
-    "Settings": "Game settings are coming soon."
-};
+const district = document.getElementById("district");
 
-function openPanel(page) {
-    document.getElementById("menu").style.display = "none";
-    document.getElementById("panel").style.display = "block";
-    document.getElementById("heading").textContent = page;
-    document.getElementById("content").textContent = pages[page];
+for (let i = 1; i <= 12; i++) {
+    district.add(new Option("District " + i, i));
 }
 
-function goBack() {
-    document.getElementById("menu").style.display = "block";
-    document.getElementById("panel").style.display = "none";
+function show(id) {
+    document.querySelectorAll(".screen").forEach(s => {
+        s.classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+}
+
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+const keys = {};
+const W = 800, H = 550;
+
+let players = [], tokens = [], trees = [];
+let running = false;
+let radius = 255;
+let total = 24;
+let elapsed = 0;
+let player, previous, frame;
+
+window.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+    if (running && e.key.startsWith("Arrow"))
+        e.preventDefault();
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", () => {
+    Object.keys(keys).forEach(k => keys[k] = false);
+});
+
+function random(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function startGame() {
+    cancelAnimationFrame(frame);
+    total = Number(document.getElementById("count").value);
+    radius = 255;
+    elapsed = 0;
+    players = [];
+    tokens = [];
+    trees = [];
+
+    const difficulty =
+        document.getElementById("difficulty").value;
+
+    for (let i = 0; i < total; i++) {
+        let angle = random(0, Math.PI * 2);
+        let distance = random(40, 230);
+
+        players.push({
+            x: 400 + Math.cos(angle) * distance,
+            y: 275 + Math.sin(angle) * distance,
+            energy: 100,
+            active: true,
+            angle: random(0, Math.PI * 2),
+            speed: i === 0 ? 150 :
+                difficulty === "Hard" ? 145 :
+                difficulty === "Easy" ? 80 : 110,
+            color: i === 0 ? "#ffd700" : "#a52a40"
+        });
+    }
+
+    player = players[0];
+
+    for (let i = 0; i < 80; i++) {
+        tokens.push({
+            x: random(20, 780),
+            y: random(20, 530)
+        });
+    }
+
+    for (let i = 0; i < 65; i++) {
+        trees.push({
+            x: random(0, W),
+            y: random(0, H),
+            r: random(8, 20)
+        });
+    }
+
+    running = true;
+    show("game");
+    previous = performance.now();
+    frame = requestAnimationFrame(loop);
+}
+
+function circle(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function update(dt) {
+    elapsed += dt;
+    radius = Math.max(18, 255 - elapsed * 2);
+
+    players.forEach(p => {
+        if (!p.active) return;
+
+        let dx = 0, dy = 0;
+
+        if (p === player) {
+            dx = Number(!!(keys.d || keys.arrowright))
+               - Number(!!(keys.a || keys.arrowleft));
+            dy = Number(!!(keys.s || keys.arrowdown))
+               - Number(!!(keys.w || keys.arrowup));
+        } else {
+            p.angle += random(-2, 2) * dt;
+
+            if (Math.hypot(p.x - 400, p.y - 275)
+                > radius - 20) {
+                p.angle = Math.atan2(275-p.y, 400-p.x);
+            } else {
+                let nearest = null;
+                let best = 100;
+
+                tokens.forEach(token => {
+                    let d = Math.hypot(
+                        token.x-p.x, token.y-p.y
+                    );
+                    if (d < best) {
+                        nearest = token;
+                        best = d;
+                    }
+                });
+
+                if (nearest) {
+                    p.angle = Math.atan2(
+                        nearest.y-p.y, nearest.x-p.x
+                    );
+                }
+            }
+
+            dx = Math.cos(p.angle);
+            dy = Math.sin(p.angle);
+        }
+
+        let length = Math.hypot(dx, dy) || 1;
+        p.x += dx / length * p.speed * dt;
+        p.y += dy / length * p.speed * dt;
+
+        p.x = Math.max(10, Math.min(790, p.x));
+        p.y = Math.max(10, Math.min(540, p.y));
+
+        p.energy -= dt * 1.4;
+
+        if (Math.hypot(p.x-400, p.y-275) > radius) {
+            p.energy -= dt * 14;
+        }
+
+        for (let i = tokens.length-1; i >= 0; i--) {
+            if (Math.hypot(
+                p.x-tokens[i].x,
+                p.y-tokens[i].y
+            ) < 16) {
+                p.energy = Math.min(100, p.energy+25);
+                tokens.splice(i, 1);
+            }
+        }
+
+        if (p.energy <= 0) p.active = false;
+    });
+
+    let remaining = players.filter(p => p.active).length;
+
+    if (!player.active) finish(false, remaining + 1);
+    else if (remaining === 1) finish(true, 1);
+
+    document.getElementById("stats").textContent =
+        "Remaining: " + remaining + "/" + total +
+        " | Energy: " + Math.max(0, Math.ceil(player.energy)) +
+        "% | Time: " + Math.floor(elapsed) + "s";
+}
+
+function draw() {
+    ctx.fillStyle = "#668b4d";
+    ctx.fillRect(0, 0, W, H);
+
+    trees.forEach(t => {
+        circle(t.x+3, t.y+3, t.r, "#395b32");
+        circle(t.x, t.y, t.r, "#285b36");
+    });
+
+    tokens.forEach(t => {
+        circle(t.x, t.y, 6, "#ffd700");
+        circle(t.x, t.y, 3, "#fff2a0");
+    });
+
+    ctx.fillStyle = "rgba(90,30,100,0.45)";
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.arc(400, 275, radius, 0, Math.PI*2, true);
+    ctx.fill("evenodd");
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(400, 275, radius, 0, Math.PI*2);
+    ctx.stroke();
+
+    players.forEach(p => {
+        if (!p.active) return;
+        circle(p.x, p.y, 11, "#201719");
+        circle(p.x, p.y, 8, p.color);
+
+        ctx.fillStyle = "#222";
+        ctx.fillRect(p.x-12, p.y-19, 24, 4);
+        ctx.fillStyle = "#9ce477";
+        ctx.fillRect(
+            p.x-12, p.y-19,
+            24*Math.max(0,p.energy)/100, 4
+        );
+    });
+}
+
+function loop(now) {
+    if (!running) return;
+    let dt = Math.min((now-previous)/1000, 0.05);
+    previous = now;
+    update(dt);
+    draw();
+    if (running) frame = requestAnimationFrame(loop);
+}
+
+function finish(win, place) {
+    running = false;
+    document.getElementById("resultTitle").textContent =
+        win ? "CHAMPION!" : "ELIMINATED";
+
+    document.getElementById("placement").textContent =
+        "Placement: #" + place + " out of " + total;
+
+    show("results");
+}
+
+function quit() {
+    running = false;
+    cancelAnimationFrame(frame);
+    show("menu");
 }
 </script>
-
 </body>
 </html>
